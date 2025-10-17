@@ -1,20 +1,24 @@
-import mongoose, { Document, Schema } from "mongoose";
+import mongoose from "mongoose";
 
-export interface IUser extends Document {
+export interface IUser extends mongoose.Document {
+  _id: mongoose.Types.ObjectId;  // ✅ explicitly declare this
+  id: string; // your UUI
   name: string;
-  email: string;
-  passwordHash: string;
+  email?: string;
+  passwordHash?: string;
   avatar?: string;
   created_at: Date;
 }
 
-const userSchema = new Schema<IUser>({
+const userSchema = new mongoose.Schema<IUser>({
+  id: { type: String, required: true, unique: true }, // your UUID
   name: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
-  passwordHash: { type: String, required: true },
-  avatar: { type: String, default: "https://i.pravatar.cc/100" },
-  created_at: { type: Date, default: Date.now }
+  email: { type: String, unique: true, sparse: true },
+  passwordHash: { type: String },
+  avatar: String,
+  created_at: { type: Date, default: Date.now },
 });
-
+// user model
 const User = mongoose.model<IUser>("User", userSchema);
 export default User;
+
